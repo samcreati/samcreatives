@@ -30,8 +30,20 @@ header{border-bottom:1px solid var(--line)}header .w{display:flex;justify-conten
 label{display:block;font-weight:600;margin:14px 0 6px}
 input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #c9cad2;font:inherit;background:#fff;color:var(--ink)}
 .sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #c9cad2;cursor:pointer}.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-.phone{width:min(100%,320px);margin:auto;border:10px solid #0b0c10;border-radius:42px;overflow:hidden;background:#fff;--c:#d61c24}
-.pn{display:flex;justify-content:space-between;gap:8px;padding:14px 16px;font-weight:700;font-size:14px}.pn span:first-child{overflow-wrap:anywhere;min-width:0}
+.stage{perspective:1100px;display:grid;place-items:center;padding:36px 0 54px;position:relative;isolation:isolate;touch-action:pan-y}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow,#d61c24) 20%,transparent),transparent);z-index:-1}
+.floor{position:absolute;bottom:22px;left:50%;width:240px;height:30px;margin-left:-120px;border-radius:50%;background:rgba(15,17,26,.34);filter:blur(16px);z-index:-1;transition:transform .35s,opacity .35s}
+.device{position:relative;width:min(100%,320px);transform-style:preserve-3d;transform:rotateY(-9deg) rotateX(4deg);transition:transform .45s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.device::before,.device::after{content:"";position:absolute;width:5px;border-radius:4px;background:linear-gradient(#5b5e68,#1c1d22 40%,#4a4d56)}
+.device::before{left:-4px;top:110px;height:58px;box-shadow:0 72px 0 #2c2e35}.device::after{right:-4px;top:150px;height:86px}
+.phone{position:relative;border-radius:48px;overflow:hidden;background:#fff;--c:#d61c24;border:10px solid #0b0c10;box-shadow:0 0 0 2px #50535d,0 0 0 4px #17181d,0 2px 6px 4px rgba(15,17,26,.22),0 18px 30px -6px rgba(15,17,26,.28),0 44px 70px -14px rgba(15,17,26,.38);transition:box-shadow .45s}
+.phone::before{content:"";position:absolute;top:9px;left:50%;width:92px;height:26px;margin-left:-46px;border-radius:20px;background:#0b0c10;z-index:2}
+.phone::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,20%) var(--gy,0%),rgba(255,255,255,.32),transparent 55%);z-index:3}
+.stage.hold .device{transition-duration:.12s}
+.stage.hold .phone{box-shadow:0 0 0 2px #6a6e7a,0 0 0 4px #17181d,0 6px 14px 4px rgba(15,17,26,.18),0 34px 50px -8px rgba(15,17,26,.3),0 80px 110px -20px rgba(15,17,26,.42)}
+.stage.hold .floor{transform:scale(1.18);opacity:.6}
+@media (prefers-reduced-motion:reduce){.device{transform:none;transition:none}}
+.pn{display:flex;justify-content:space-between;gap:8px;padding:46px 18px 14px;font-weight:700;font-size:14px}.pn span:first-child{overflow-wrap:anywhere;min-width:0}
 .ph{background:var(--c);color:#fff;padding:30px 18px}.ph strong{display:block;font-size:23px;line-height:1.25;margin-bottom:8px;overflow-wrap:anywhere}.ph p{font-size:13px}.ph i{display:inline-block;background:#fff;color:var(--c);font-style:normal;font-weight:700;font-size:13px;padding:8px 16px;border-radius:99px}
 .pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}.pg div{background:var(--soft);border-radius:12px;padding:12px;font-size:12px;font-weight:600;min-height:76px}.pg div::before{content:"";display:block;width:26px;height:26px;border-radius:8px;background:var(--c);opacity:.85;margin-bottom:8px}
 .pw{margin:0 16px 18px;background:#128a40;color:#fff;border-radius:99px;text-align:center;padding:10px;font-size:13px;font-weight:600}
@@ -65,8 +77,8 @@ footer{padding-block:24px 96px;text-align:center;font-size:14px}
 <label for="t">Business ki qisam</label><select id="t"></select>
 <label>Rang chunein</label><div class="sw" id="sw"></div>
 <p style="margin-top:22px"><a class="btn g" id="order" target="_blank" rel="noopener">Yeh website WhatsApp par order karein</a></p></div>
-<div class="phone" id="phone" aria-live="polite"><div class="pn"><span id="pname"></span><span>☰</span></div>
-<div class="ph"><strong id="phead"></strong><p id="psub"></p><i id="pcta"></i></div><div class="pg" id="pg"></div><div class="pw">WhatsApp par rabta karein</div></div>
+<div class="stage" id="stage"><div class="floor"></div><div class="device" id="device"><div class="phone" id="phone" aria-live="polite"><div class="pn"><span id="pname"></span><span>☰</span></div>
+<div class="ph"><strong id="phead"></strong><p id="psub"></p><i id="pcta"></i></div><div class="pg" id="pg"></div><div class="pw">WhatsApp par rabta karein</div></div></div></div>
 </div></section>
 
 <section><div class="w"><h2>Website se aap ko kya milega</h2><div class="grid">
@@ -115,8 +127,15 @@ for(const k in T)$("t").add(new Option(k));
 [["#d61c24","Red"],["#1746a2","Blue"],["#0f766e","Green"],["#7c2d12","Brown"],["#111318","Black"]].forEach(([c,n],i)=>{const b=document.createElement("button");b.type="button";b.style.background=c;b.setAttribute("aria-label",n);b.setAttribute("aria-pressed",!i);b.onclick=()=>{col=c;cn=n;[...$("sw").children].forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};$("sw").append(b)});
 function draw(){const n=$("n").value.trim()||"Aap Ka Business",k=$("t").value,[h,s,c]=T[k];
 $("pname").textContent=n;$("phead").textContent=h;$("psub").textContent=n+": "+s;$("pcta").textContent=c[0]+" dekhein";
-$("pg").replaceChildren(...c.map(x=>{const d=document.createElement("div");d.textContent=x;return d}));$("phone").style.setProperty("--c",col);
+$("pg").replaceChildren(...c.map(x=>{const d=document.createElement("div");d.textContent=x;return d}));$("phone").style.setProperty("--c",col);$("stage").style.setProperty("--glow",col);
 $("order").href=WA+encodeURIComponent("Assalam o Alaikum, mujhe website banwani hai.\nBusiness: "+n+"\nQisam: "+k+"\nRang: "+cn)}
+const st=$("stage"),dv=$("device"),calm=matchMedia("(prefers-reduced-motion: reduce)");
+function tilt(e){if(calm.matches)return;const r=st.getBoundingClientRect(),x=Math.min(Math.max((e.clientX-r.left)/r.width,0),1),y=Math.min(Math.max((e.clientY-r.top)/r.height,0),1);
+st.classList.add("hold");dv.style.transform=`translateY(-12px) scale(1.06) rotateY(${(x-.5)*22}deg) rotateX(${(.5-y)*16}deg)`;
+$("phone").style.setProperty("--gx",x*100+"%");$("phone").style.setProperty("--gy",y*100+"%")}
+function rest(){st.classList.remove("hold");dv.style.transform=""}
+st.addEventListener("pointermove",tilt);st.addEventListener("pointerdown",tilt);
+["pointerleave","pointercancel"].forEach(v=>st.addEventListener(v,rest));st.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")rest()});
 $("n").oninput=draw;$("t").onchange=draw;draw();
 </script>
 </body>
